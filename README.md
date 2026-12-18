@@ -43,5 +43,20 @@ AI key stays on the server.
 See `.env.example`. In production set `APP_ENV=production` and a strong `JWT_SECRET`.
 Run a **single** API process (the announcement scheduler lives in it) or move `send_due` to a separate worker.
 
-## Open questions
-See section 4 of [docs/DESIGN.md](docs/DESIGN.md).
+## Assumptions and decisions
+The handover guide leaves some behaviour open, so these decisions were taken (full table with reasons in
+[docs/DESIGN.md](docs/DESIGN.md), section 4):
+- A day with a check-in but no check-out counts as 0 hours and is flagged, not guessed.
+- Weekend check-ins are stored but not counted in weekly totals (the guide defines a week as Monday to Friday).
+- A coordinator sees the announcements they sent; the super coordinator can use all coordinator endpoints.
+- Deactivated volunteers keep all their records, cannot log in, and are left out of active counts.
+- School boys/girls counts are stored once per school; the latest save wins and a blank field never overwrites.
+- Lost passwords: a higher role issues a new temporary password (`reset-password` endpoints, an addition to the guide).
+- Times are stored in UTC; days, weeks and scheduled announcements use Nairobi time.
+
+## Limitations
+Single API process (the announcement scheduler is inside it) · no login rate limiting · push notifications not included ·
+Flutter screens are outside this repository.
+
+## Author
+Loise

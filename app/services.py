@@ -37,8 +37,10 @@ def week_breakdown(db: Session, volunteer_id: int, monday):
         d = monday.fromordinal(monday.toordinal() + i)
         att = db.scalar(select(Attendance).where(Attendance.volunteer_id == volunteer_id, Attendance.day == d))
         m = day_minutes(att) if att else 0
-        days.append({"date": d.isoformat(), "weekday": d.strftime("%A"), "minutes": m, "label": fmt_minutes(m),
+        incomplete = bool(att and not att.check_out)
+        days.append({"date": d.isoformat(), "weekday": d.strftime("%A"), "minutes": m, "incomplete": incomplete,
+                     "label": "No check-out" if incomplete else fmt_minutes(m),
                      "check_in": to_local(att.check_in).strftime("%I:%M %p") if att else None,
                      "check_out": to_local(att.check_out).strftime("%I:%M %p") if att and att.check_out else None})
     total = sum(x["minutes"] for x in days)
-    return {"week_start": monday.isoformat(), "days": days, "total_minutes": total, "total_label": fmt_minutes(total)}
+    return {"week_start": monday.isoformat(), "days": days, "has_incomplete_days": any(x["incomplete"] for x in days), "total_minutes": total, "total_label": fmt_minutes(total)}

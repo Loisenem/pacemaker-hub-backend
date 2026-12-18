@@ -94,6 +94,21 @@ def test_full_flow():
     ai.call_ai = lambda s, u: (_ for _ in ()).throw(RuntimeError("down"))
     assert c.post("/ai/chat", headers=H(tg), json={"action": "quiz"}).status_code == 503
 
+    # lost password: coordinator issues a new temporary password, volunteer must change it again (decision D10)
+    aid = [x for x in c.get("/admin/volunteers", headers=H(sa)).json()["items"] if x["name"] == "Abby"][0]["id"]
+    assert c.post(f"/coord/volunteers/{aid}/reset-password", headers=H(tj), json={"temporary_password": "reset12"}).status_code == 200
+    assert login("abby@x.org", "newpass123").status_code == 401
+    assert login("abby@x.org", "reset12").json()["user"]["must_change_password"] is True
+    assert c.post(f"/coord/volunteers/{aid}/reset-password", headers=H(tg), json={"temporary_password": "reset12"}).status_code == 403
+
+    # forgotten check-out is flagged, not guessed (decision D1)
+    ta2 = ready("abby@x.org", "reset12")
+    c.post("/attendance/check-in", headers=H(ta2))
+    wk = c.get(f"/coord/volunteers/{aid}/week", headers=H(tj)).json()
+    from app.core import today_local
+    if today_local().weekday() < 5:
+        assert wk["has_incomplete_days"] is True and wk["total_minutes"] == 0
+
     # change school keeps history; deactivate blocks login but keeps data (S6)
     s2 = c.post("/admin/schools", headers=H(sa), json={"name": "Maua Primary"}).json()["id"]
     gid = c.get("/admin/volunteers", headers=H(sa)).json()["items"][1]["id"]

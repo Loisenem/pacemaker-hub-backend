@@ -32,6 +32,20 @@ def new_volunteer(b: NewVolunteerIn, _=Depends(coord), db: Session = Depends(get
     if not db.get(School, b.school_id): raise HTTPException(422, "unknown_school")
     return _create_account(db, "volunteer", b, school_id=b.school_id, cohort=b.cohort)
 
+class ResetIn(BaseModel):
+    temporary_password: str = Field(min_length=6)
+
+def _reset(db, u, pw):
+    u.password_hash, u.must_change_password = hash_password(pw), True    # forces V3 on next login
+    db.commit()
+    return {"ok": True}
+
+@router.post("/coord/volunteers/{vid}/reset-password", tags=["coordinator"])
+def reset_volunteer_password(vid: int, b: ResetIn, _=Depends(coord), db: Session = Depends(get_db)):
+    u = db.get(User, vid)
+    if not u or u.role != "volunteer": raise HTTPException(404, "not_found")
+    return _reset(db, u, b.temporary_password)
+
 def _vol_row(db, u, monday):
     s = db.get(School, u.school_id) if u.school_id else None
     wk = week_breakdown(db, u.id, monday)
@@ -142,6 +156,12 @@ def list_coordinators(q: str | None = None, _=Depends(admin), db: Session = Depe
     stmt = select(User).where(User.role == "coordinator")
     if q: stmt = stmt.where(User.name.ilike(f"%{q}%"))
     return [{"id": u.id, "name": u.name, "email": u.email, "phone": u.phone, "active": u.is_active} for u in db.scalars(stmt.order_by(func.lower(User.name)))]
+
+@router.post("/admin/coordinators/{cid}/reset-password", tags=["super"])
+def reset_coordinator_password(cid: int, b: ResetIn, _=Depends(admin), db: Session = Depends(get_db)):
+    u = db.get(User, cid)
+    if not u or u.role != "coordinator": raise HTTPException(404, "not_found")
+    return _reset(db, u, b.temporary_password)
 
 @router.get("/admin/volunteers", tags=["super"])
 def admin_volunteers(q: str | None = None, _=Depends(admin), db: Session = Depends(get_db)):
