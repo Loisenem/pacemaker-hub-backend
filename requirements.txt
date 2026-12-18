@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+sqlalchemy>=2.0
+pyjwt
+httpx
+apscheduler
+email-validator
+psycopg[binary]
+pytest
+alembic
