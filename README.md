@@ -1,7 +1,7 @@
 # Pacemaker Hub – Backend API
 
 REST API for the Pacemaker Hub Flutter app (Pacemaker International): volunteer attendance, TaRL learner
-tracking, announcements, and an AI teaching assistant. Built from the *Backend Handover Guide* (22 Nov 2026).
+tracking, announcements and an AI teaching assistant. Built from the *Backend Handover Guide* (22 Nov 2026).
 
 **Stack:** FastAPI · SQLAlchemy 2 · PostgreSQL (SQLite for dev) · Alembic · JWT · APScheduler
 
@@ -9,8 +9,8 @@ tracking, announcements, and an AI teaching assistant. Built from the *Backend H
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env            # then export the variables, or set them in your shell
-alembic upgrade head            # create tables
+cp .env.example .env
+alembic upgrade head 
 python -m app.seed admin@pacemaker.org 'TempPass123' 'Admin'   # first super coordinator
 uvicorn app.main:app --reload   # interactive docs: http://localhost:8000/docs
 pytest
@@ -63,4 +63,5 @@ Single API process (the announcement scheduler is inside it) · no login rate li
 Flutter screens are outside this repository.
 
 ## Author
-Loise
+Loise Nemaiyian-670877
+APT 3060A
