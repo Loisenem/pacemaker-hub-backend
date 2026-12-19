@@ -43,6 +43,10 @@ AI key stays on the server.
 See `.env.example`. In production set `APP_ENV=production` and a strong `JWT_SECRET`.
 Run a **single** API process (the announcement scheduler lives in it) or move `send_due` to a separate worker.
 
+## Testing status
+- Automated test (`pytest`) and database migrations were run on SQLite.
+- The Docker and PostgreSQL setup (`Dockerfile`, `docker-compose.yml`) is provided for deployment but was not run during development.
+
 ## Assumptions and decisions
 The handover guide leaves some behaviour open, so these decisions were taken (full table with reasons in
 [docs/DESIGN.md](docs/DESIGN.md), section 4):
