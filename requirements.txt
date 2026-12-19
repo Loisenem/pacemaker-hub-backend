@@ -8,3 +8,4 @@ email-validator
 psycopg[binary]
 pytest
 alembic
+tzdata
